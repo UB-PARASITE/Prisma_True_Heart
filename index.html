@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>終極Shine On! 稜鏡True Heart 1000%</title>
+<meta name="claude:search" content="稜鏡點亮小遊戲。選擇愛心稜鏡嘗試點亮，依顏色有不同成功率與能力，在愛與正義的力量歸零前點亮全部 12 顆。紫色夜空風格的運氣策略遊戲。">
+<style>
+:root{box-sizing:border-box;--bg:#24104a;--panel:#3a1d6b;--ink:#fff4fc;--mute:#cdb8ee;--gold:#ffd36b;--pink:#ff6fc0;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:600px;margin:auto;padding:12px}
+h1{font-size:1.4rem;text-align:center;color:var(--gold);margin:4px 0 10px}
+.bar{position:relative;height:26px;border-radius:13px;background:#160833;border:2px solid var(--gold);overflow:hidden;margin-bottom:8px}
+.fill{position:absolute;inset:0 auto 0 0;width:0;transition:width .4s}
+#pf{background:linear-gradient(90deg,#4fe0d0,#8aa8ff,#ff6fc0)}
+#hf{background:#c22d7c}
+.bar span{position:relative;display:block;text-align:center;font-weight:700;font-size:13px;line-height:22px;text-shadow:0 1px 3px #000}
+svg{display:block;width:100%;background:var(--panel);border-radius:18px}
+line{stroke:#e9d9ff;stroke-width:2;opacity:.6}
+.gem{cursor:pointer;outline:none}
+.gem path{stroke:#fff;stroke-width:2;opacity:.5;transition:opacity .3s}
+.gem text{fill:#fff;font-weight:700;font-size:17px;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:3px;pointer-events:none}
+.gem.lit{cursor:default}
+.gem.lit path{opacity:1;stroke:var(--gold);stroke-width:4;filter:drop-shadow(0 0 9px #fff)}
+.gem.sel path,.gem:focus-visible path{opacity:1;stroke-width:5}
+#info{min-height:52px;margin:8px 0;text-align:center}
+button{font:700 1.05rem system-ui,sans-serif;width:100%;padding:11px;border:0;border-radius:99px;background:var(--gold);color:#331255;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#log{margin:8px 0;min-height:48px;text-align:center;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>終極Shine On!<br>稜鏡True Heart 1000%</h1>
+<div class="bar"><div class="fill" id="pf"></div><span id="pt"></span></div>
+<div class="bar"><div class="fill" id="hf"></div><span id="ht"></span></div>
+<svg id="board" viewBox="0 0 560 420" aria-label="稜鏡盤面">
+<defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".3" stop-color="#ffc933"/><stop offset=".55" stop-color="#35d07f"/><stop offset=".8" stop-color="#3da9ff"/><stop offset="1" stop-color="#b45cff"/></linearGradient></defs>
+</svg>
+<div id="info"></div>
+<button id="go"></button>
+<div id="log" role="status"></div>
+<table>
+<tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th></tr>
+<tr><td>紅色</td><td>65%</td><td>15～25</td><td>無</td></tr>
+<tr><td>藍色</td><td>55%</td><td>20～35</td><td>更換未點亮稜鏡的顏色</td></tr>
+<tr><td>黃色</td><td>55%</td><td>20～35</td><td>恢復 15 點力量</td></tr>
+<tr><td>綠色</td><td>50%</td><td>25～35</td><td>下一次成功率 +20%</td></tr>
+<tr><td>彩色</td><td>35%</td><td>35～50</td><td>一併點亮相鄰稜鏡（不發動其能力）</td></tr>
+</table>
+</main>
+<script>
+const T=[
+{n:'紅色',c:'#e8324f',p:65,d:[15,25],a:'無特殊能力'},
+{n:'藍色',c:'#2489e8',p:55,d:[20,35],a:'更換未點亮稜鏡的顏色'},
+{n:'黃色',c:'#e3a600',p:55,d:[20,35],a:'恢復 15 點力量'},
+{n:'綠色',c:'#1f9e59',p:50,d:[25,35],a:'下一次成功率 +20%'},
+{n:'彩色',c:'url(#rb)',p:35,d:[35,50],a:'一併點亮相鄰稜鏡'}];
+const P=[[280,40],[125,82],[437,82],[44,185],[280,170],[517,185],[208,253],[352,253],[72,304],[490,304],[198,383],[363,383]];
+const E=[[0,1],[1,3],[3,8],[8,10],[10,11],[11,9],[9,5],[5,2],[2,0],[0,4],[4,2],[4,7],[7,9],[3,6],[6,10]];
+const $=id=>document.getElementById(id),svg=$('board');
+const rnd=n=>Math.floor(Math.random()*n);
+let S,els=[];
+function add(tag,attr,parent=svg){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attr)e.setAttribute(k,attr[k]);
+  return parent.appendChild(e);
+}
+E.forEach(([a,b])=>add('line',{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1]}));
+P.forEach(([x,y],i)=>{
+  const g=add('g',{class:'gem',transform:`translate(${x} ${y})`,tabindex:0,role:'button'});
+  add('path',{d:'M0 30C-16 18-33 6-33-10C-33-31-9-36 0-19C9-36 33-31 33-10C33 6 16 18 0 30Z'},g);
+  add('text',{y:4},g);
+  g.onclick=()=>pick(i);
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}};
+  els.push(g);
+});
+const over=()=>S.hp<=0||S.lit.every(Boolean);
+const rate=i=>Math.min(100,T[S.col[i]].p+(S.boost?20:0));
+function reset(){
+  S={hp:100,col:P.map(()=>rnd(5)),lit:P.map(()=>false),sel:null,boost:false,turn:0};
+  $('log').textContent='選一顆稜鏡，再按下方按鈕點亮。';
+  draw();
+}
+function pick(i){
+  if(over()||S.lit[i])return;
+  S.sel=i;draw();
+}
+function light(){
+  const i=S.sel,k=S.col[i],t=T[k];
+  const chance=rate(i);
+  S.boost=false;S.turn++;S.sel=null;
+  let msg;
+  if(Math.random()*100<chance){
+    S.lit[i]=true;
+    msg=`✨ ${t.n}稜鏡點亮成功！`;
+    if(k===1){
+      S.col=S.col.map((c,j)=>S.lit[j]?c:(c+1+rnd(4))%5);
+      msg+='未點亮的稜鏡換了顏色。';
+    }else if(k===2){
+      const before=S.hp;S.hp=Math.min(100,S.hp+15);
+      msg+=`力量恢復 ${S.hp-before} 點。`;
+    }else if(k===3){
+      S.boost=true;msg+='下一次成功率 +20%。';
+    }else if(k===4){
+      let n=0;
+      E.forEach(([a,b])=>{
+        const j=a===i?b:b===i?a:-1;
+        if(j>=0&&!S.lit[j]){S.lit[j]=true;n++}
+      });
+      msg+=`同時點亮相鄰的 ${n} 顆稜鏡。`;
+    }
+  }else{
+    const dmg=t.d[0]+rnd(t.d[1]-t.d[0]+1);
+    S.hp=Math.max(0,S.hp-dmg);
+    msg=`💔 ${t.n}稜鏡點亮失敗，力量減少 ${dmg} 點。`;
+  }
+  if(S.lit.every(Boolean))msg+=` 🎉 全部點亮！共嘗試 ${S.turn} 次，剩餘力量 ${S.hp}。`;
+  else if(S.hp<=0)msg+=` 遊戲結束，共點亮 ${S.lit.filter(Boolean).length} 顆。`;
+  $('log').textContent=msg;
+  draw();
+}
+function draw(){
+  const n=S.lit.filter(Boolean).length;
+  $('pf').style.width=n/12*100+'%';
+  $('pt').textContent=`點亮進度 ${n} / 12（${Math.round(n/12*100)}%）`;
+  $('hf').style.width=S.hp+'%';
+  $('ht').textContent=`愛與正義的力量 ${S.hp} / 100`;
+  els.forEach((g,i)=>{
+    const t=T[S.col[i]];
+    g.classList.toggle('lit',S.lit[i]);
+    g.classList.toggle('sel',S.sel===i);
+    g.firstChild.setAttribute('fill',t.c);
+    g.lastChild.textContent=t.n;
+    g.setAttribute('aria-label',`${t.n}稜鏡${S.lit[i]?'，已點亮':''}`);
+  });
+  const s=S.sel,go=$('go');
+  $('info').textContent=s===null
+    ?(S.boost?'綠色加成中：下一次成功率 +20%':'')
+    :`${T[S.col[s]].n}稜鏡：成功率 ${rate(s)}%，失敗扣 ${T[S.col[s]].d.join('～')}。${T[S.col[s]].a}。`;
+  go.textContent=over()?'再玩一次':s===null?'請先選擇稜鏡':'點亮稜鏡';
+  go.disabled=!over()&&s===null;
+}
+$('go').onclick=()=>over()?reset():light();
+reset();
+</script>
+</body>
+</html>
