@@ -27,6 +27,7 @@ line{stroke:#e9d9ff;stroke-width:2;opacity:.6}
 #info{min-height:52px;margin:8px 0;text-align:center}
 button{font:700 1.05rem system-ui,sans-serif;width:100%;padding:11px;border:0;border-radius:99px;background:var(--gold);color:#331255;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
+.music-btn{display:block;width:auto;margin:0 auto 10px;padding:6px 16px;font-size:.9rem;background:#d9c4ff;color:#32145b}
 #log{margin:8px 0;min-height:48px;text-align:center;color:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
@@ -35,6 +36,8 @@ td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 <body>
 <main>
 <h1>終極Shine On!<br>稜鏡True Heart 1000%</h1>
+<audio id="bgm" src="./assault_raid_magic_10.ogg" loop preload="auto"></audio>
+<button type="button" class="music-btn" id="musicToggle" aria-pressed="false">播放 BGM</button>
 <div class="bar"><div class="fill" id="pf"></div><span id="pt"></span></div>
 <div class="bar"><div class="fill" id="hf"></div><span id="ht"></span></div>
 <svg id="board" viewBox="0 0 560 420" aria-label="稜鏡盤面">
@@ -144,6 +147,24 @@ function draw(){
   go.textContent=over()?'再玩一次':s===null?'請先選擇稜鏡':'點亮稜鏡';
   go.disabled=!over()&&s===null;
 }
+const bgm=$('bgm'),musicToggle=$('musicToggle');
+bgm.volume=0.35;
+function syncMusicButton(){
+  const playing=!bgm.paused;
+  musicToggle.textContent=playing?'暫停 BGM':'播放 BGM';
+  musicToggle.setAttribute('aria-pressed',String(playing));
+}
+async function startMusic(){
+  try{await bgm.play();}catch(e){}
+  syncMusicButton();
+}
+musicToggle.onclick=async()=>{
+  if(bgm.paused)await startMusic();
+  else{bgm.pause();syncMusicButton();}
+};
+// 嘗試自動播放；若瀏覽器阻擋，首次操作頁面時啟動。
+startMusic();
+document.addEventListener('pointerdown',()=>{if(bgm.paused)startMusic();},{once:true});
 $('go').onclick=()=>over()?reset():light();
 reset();
 </script>
