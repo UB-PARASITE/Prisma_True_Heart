@@ -47,18 +47,20 @@ button:disabled{opacity:.4;cursor:default}
 #mute{left:922px;top:30px;width:36px;height:36px;padding:0;font-size:18px;line-height:36px;background:#fff9;z-index:20}
 #ui{max-width:600px;margin:0 auto;padding:10px 12px 24px}
 #info{min-height:50px;text-align:center}
-#bgmControl{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 14px;color:var(--ink);font-size:13px}
-#bgmControl label{white-space:nowrap;font-weight:700}
-#bgmVolume{width:min(320px,58vw);margin:0;accent-color:#ff8ad4;cursor:pointer}
-#bgmVolumeValue{width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+#bgmControl{left:770px;top:30px;width:0;height:36px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;overflow:hidden;opacity:0;white-space:nowrap;background:#fff9;border-radius:18px;z-index:20;transition:width .22s ease,opacity .18s ease}
+#bgmControl.open{width:145px;opacity:1}
+#bgmVolume{width:103px;min-width:103px;margin:0;accent-color:#ff5db0;cursor:pointer}
+#bgmVolumeValue{width:29px;text-align:right;font-size:11px;font-weight:800;color:#54206f;font-variant-numeric:tabular-nums}
+#mute{transition:filter .18s ease}
+#mute[aria-pressed="false"]{filter:grayscale(.35);opacity:.85}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
 td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 </style></head><body>
 <div id="wrap"><div id="stage">
 <div id="fl" class="sp"></div><div id="fr" class="sp"></div>
 <div id="title"><b>終極 Shine On!</b><i>稜鏡True Heart 1000%</i></div>
-<button id="mute" aria-label="音效開關">🔊</button>
-<div id="bgmControl"><label for="bgmVolume">BGM 音量</label><input id="bgmVolume" type="range" min="0" max="100" step="1" value="30" aria-label="BGM 音量"><output id="bgmVolumeValue" for="bgmVolume">30%</output></div>
+<div id="bgmControl"><input id="bgmVolume" type="range" min="0" max="100" step="1" value="30" aria-label="BGM 音量"><output id="bgmVolumeValue" for="bgmVolume">30%</output></div>
+<button id="mute" aria-label="BGM 開關" aria-expanded="true" aria-pressed="true">🔊</button>
 <div id="dlg" class="sp"></div></div></div>
 <div id="ui"><div id="info"></div>
 <table><tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th></tr>
@@ -138,14 +140,60 @@ async function post(){
 }
 /* ===== 音效 ===== */
 const snd={bgm:new Audio(SND+'assault_raid_magic_10.ogg'),shine:new Audio(SND+'2026_prizma_shineup.wav'),ok:new Audio(SND+'success.wav'),ng:new Audio(SND+'fail.wav')};
-snd.bgm.loop=true;snd.bgm.volume=.3;let muted=false,bgmOn=false;
-const bgmVolume=$('bgmVolume'),bgmVolumeValue=$('bgmVolumeValue');
+snd.bgm.loop=true;snd.bgm.volume=.3;
+let bgmEnabled=true,bgmOn=false,bgmPending=false,bgmRequest=0;
+const bgmVolume=$('bgmVolume'),bgmVolumeValue=$('bgmVolumeValue'),bgmPanel=$('bgmControl'),bgmButton=$('mute');
+function syncBgmControl(){
+  bgmPanel.classList.toggle('open',bgmEnabled);
+  bgmButton.textContent=bgmEnabled?'🔊':'🔇';
+  bgmButton.setAttribute('aria-pressed',String(bgmEnabled));
+  bgmButton.setAttribute('aria-expanded',String(bgmEnabled));
+}
 bgmVolume.addEventListener('input',()=>{const v=Number(bgmVolume.value)/100;snd.bgm.volume=v;bgmVolumeValue.textContent=Math.round(v*100)+'%'});
-function startBgm(){if(!muted&&!bgmOn){bgmOn=true;snd.bgm.play().catch(()=>{bgmOn=false})}}
-addEventListener('pointerdown',startBgm);addEventListener('keydown',startBgm);
-function sfx(a){if(muted)return;a.pause();a.currentTime=0;a.volume=1;a.play().catch(()=>{})}
+function startBgm(){
+  if(!bgmEnabled||bgmOn||bgmPending)return;
+  bgmPending=true;
+  const request=++bgmRequest;
+  let playPromise;
+  try{playPromise=snd.bgm.play()}catch(e){bgmPending=false;return}
+  Promise.resolve(playPromise).then(()=>{
+    if(request===bgmRequest&&bgmEnabled)bgmOn=true;
+  }).catch(()=>{
+    if(request===bgmRequest)bgmOn=false;
+  }).finally(()=>{
+    if(request===bgmRequest)bgmPending=false;
+  });
+}
+function stopBgm(){
+  bgmRequest++;
+  bgmPending=false;
+  bgmOn=false;
+  snd.bgm.pause();
+}
+function retryBgmOnInteraction(e){
+  if(e.target&&e.target.closest&&e.target.closest('#mute'))return;
+  if(bgmEnabled&&!bgmOn&&!bgmPending)startBgm();
+}
+addEventListener('pointerdown',retryBgmOnInteraction);
+addEventListener('keydown',retryBgmOnInteraction);
+bgmButton.onclick=()=>{
+  if(!bgmEnabled){
+    bgmEnabled=true;
+    syncBgmControl();
+    startBgm();
+    return;
+  }
+  if(!bgmOn&&!bgmPending){
+    startBgm();
+    return;
+  }
+  bgmEnabled=false;
+  stopBgm();
+  syncBgmControl();
+};
+syncBgmControl();
+function sfx(a){a.pause();a.currentTime=0;a.volume=1;a.play().catch(()=>{})}
 function fadeStop(a){let v=1;const iv=setInterval(()=>{v-=.25;if(v<=0){clearInterval(iv);a.pause();a.volume=1}else a.volume=v},40)}
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted){Object.values(snd).forEach(a=>a.pause());bgmOn=false}else startBgm()};
 /* ===== 遊戲邏輯 ===== */
 let S,busy=false;
 const over=()=>S.hp<=0||S.lit.every(Boolean);
@@ -199,4 +247,5 @@ function draw(){
 goB.onclick=()=>over()?reset():light();
 function fit(){const s=Math.min(1.0,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
 addEventListener('resize',fit);fit();post();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
+startBgm();
 </script></body></html>
