@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>終極 Shine Up！稜鏡點亮</title>
+<title>終極 Shine On! 稜鏡True Heart 1000%</title>
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#2a1456;--ink:#fff4fc;--gold:#ffd36b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -52,38 +52,36 @@ td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 </style></head><body>
 <div id="wrap"><div id="stage">
 <div id="fl" class="sp"></div><div id="fr" class="sp"></div>
-<div id="title"><b>終極 Shine Up！</b><i>稜鏡真心 1000%</i></div>
+<div id="title"><b>終極 Shine On!</b><i>稜鏡True Heart 1000%</i></div>
 <button id="mute" aria-label="音效開關">🔊</button>
 <div id="dlg" class="sp"></div></div></div>
 <div id="ui"><div id="info"></div>
 <table><tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th></tr>
-<tr><td>紅</td><td>65%</td><td>15～25</td><td>無</td></tr>
-<tr><td>藍</td><td>55%</td><td>20～35</td><td>更換未點亮稜鏡的顏色</td></tr>
-<tr><td>黃</td><td>55%</td><td>20～35</td><td>恢復 15 點力量</td></tr>
-<tr><td>綠</td><td>50%</td><td>25～35</td><td>下一次成功率 +20%</td></tr>
-<tr><td>彩</td><td>35%</td><td>35～50</td><td>一併點亮相鄰稜鏡（不發動其能力）</td></tr></table></div>
+<tr><td>紅色</td><td>65%</td><td>15～25</td><td>無</td></tr>
+<tr><td>藍色</td><td>55%</td><td>20～35</td><td>更換未點亮稜鏡的顏色</td></tr>
+<tr><td>黃色</td><td>55%</td><td>20～35</td><td>恢復 15 點力量</td></tr>
+<tr><td>綠色</td><td>50%</td><td>25～35</td><td>下一次成功率 +20%</td></tr>
+<tr><td>彩色</td><td>35%</td><td>35～50</td><td>一併點亮相鄰稜鏡（不發動其能力）</td></tr></table></div>
 <script>
 /* ===== 資源路徑（皆為儲存庫內的相對路徑） ===== */
 const GUI='gui/2026_magicacademy_ultimateshineup_',SND='sound/',DATA='nodeconnectsystemdata.data';
 const G=f=>`${GUI}${f}.png`;
 /* ===== 遊戲資料 ===== */
-const T=[{n:'紅',p:65,d:[15,25],a:'無特殊能力'},{n:'藍',p:55,d:[20,35],a:'更換未點亮稜鏡的顏色'},{n:'黃',p:55,d:[20,35],a:'恢復 15 點力量'},{n:'綠',p:50,d:[25,35],a:'下一次成功率 +20%'},{n:'彩',p:35,d:[35,50],a:'一併點亮相鄰稜鏡'}];
+const T=[{n:'紅色',p:65,d:[15,25],a:'無特殊能力'},{n:'藍色',p:55,d:[20,35],a:'更換未點亮稜鏡的顏色'},{n:'黃色',p:55,d:[20,35],a:'恢復 15 點力量'},{n:'綠色',p:50,d:[25,35],a:'下一次成功率 +20%'},{n:'彩色',p:35,d:[35,50],a:'一併點亮相鄰稜鏡'}];
 // 圖集切片座標（來自 gui 檔）：未點亮/懸停列、點亮列、特效列[圖集,成功列,失敗列]
 const UN=[32,152,72,112,192],LT=[32,272,112,192,352],EF=[[3,803,914],[4,444,555],[4,0,111],[4,222,333],[4,666,777]];
 const NODES=[[612,181],[612,311],[684,394],[822,445],[695,525],[530,525],[404,445],[376,326],[456,223],[769,223],[849,326],[540,394]];
 // 連線 [起點,終點,x,y,w,h,圖集x,圖集y]
 const LINES=[[0,1,622,191,23,153,674,602],[2,3,693,403,159,75,488,435],[1,9,624,231,177,112,489,753],[1,2,623,322,92,102,489,232],[3,10,830,337,51,140,822,385],[9,10,777,231,104,127,674,333],[0,8,468,189,175,65,488,689],[7,8,386,231,104,127,822,526],[6,7,386,337,51,140,675,462],[5,11,540,403,32,152,823,232],[5,6,415,456,147,100,488,335],[7,11,386,336,185,90,488,511],[4,5,541,533,185,23,488,666],[3,4,705,456,147,100,675,232],[0,9,623,189,175,65,488,602]];
 const E=LINES.map(l=>[l[0],l[1]]);
-/* ===== 對話（繁中翻譯；結構與表情以儲存庫的資料檔為準） ===== */
-const ZD={100:["愛與正義的力量啊<br>請賜予我能守護<br>朋友們的力量！","為了守護朋友們！<br>這次輪到我拿出力量了！"],99:["要成為稜鏡，光是<br>開始就不容易呢。","剛才好像閃了一下，<br>是我看錯了嗎？<br>不對，再試一次就好！","嗚嗚，我是不是太緊張了。","現在才剛開始呢！<br>我會重新集中精神的！"],80:["哇啊……！光稍微散掉了。<br>我是不是太緊張了。","沒關係……雖然嚇了一跳，<br>但我還沒有放棄。","嗚嗚……大家都為我加油了，<br>我卻沒能好好接住。"],60:["大家的加油太珍貴了，<br>反而讓我害怕了。","不可以哭……<br>嗯，我不會哭的。<br>我再試一次！","成為稜鏡的路<br>果然不容易呢。<br>但是不能停下來吧？","再冷靜一點……<br>把大家的心意一個一個、<br>慢慢連起來吧。"],40:["我嚇得往後退了……<br>不過我會再往前走。","大家的心意還留在<br>我的心裡。<br>我可以再站起來！","跑者，請在我身邊多待一會兒。<br>這次我不會再發抖，<br>會好好施展魔法的。","失敗也沒關係。<br>想拯救朋友的心情<br>絕對不會被污染！"],20:["跑者，對不起。<br>我沒能守護好<br>大家的心意到最後。","稜鏡的光只是<br>暫時停住而已。<br>重新聚集的話一定會動起來的。","雖然有點害怕……<br>但我不會退縮。<br>因為朋友們在等著我。"],0:["大家的心願不會因為失敗<br>就消失。<br>我會再站起來，<br>一定成為完整的稜鏡！"]};
-const ZS={0:["這就是成為真正稜鏡的<br>第一步嗎？","雖然還沒辦法帥氣地喊出來……<br>請給我勇氣！","哇啊……！你剛剛看到了嗎？<br>大家的心意閃閃地<br>聚集在我的指尖了！"],20:["雖然還有點癢癢的……<br>但有這道溫暖的光，<br>我好像也做得到！","我感覺到朋友們的加油了，<br>軟綿綿又閃亮亮的！","雖然有點害羞……<br>但我不會低下頭。<br>因為大家都在呼喚我！","哪怕只是一點小小的星光也沒關係。<br>只要大家的心意聚在一起，<br>一定會變成巨大的力量！"],40:["咦……？光變得更清晰了！<br>是你的加油<br>傳到我心裡了嗎！","嘿嘿，我的手沒有發抖。<br>想到大家都在身邊，<br>就變得更堅強了！","愛與正義的力量啊，<br>請賜予我們勇氣！<br>說出口後有點害羞。","我想起朋友們笑著的臉龐。<br>我絕對不會放棄！"],60:["哇啊……！<br>緞帶和愛心都在發光！<br>這就是……稜鏡的力量？","大家的心意正連成一體。<br>我會沿著這條路往前走！","我不會再猶豫了。<br>現在輪到我<br>來守護朋友們了！","愛與正義的力量<br>正在我的心中閃耀！"],80:["魔法不是一個人施展的，<br>而是從彼此相信的心中<br>誕生的呢！","跑者，準備好了嗎？<br>這是我們大家一起<br>創造出來的力量！","不管他們怎麼想污染人心都沒關係。<br>大家的光<br>絕對不會輕易熄滅！","雖然害羞，但我要大聲說……！<br>為了找回大家的笑容，<br>克蘿伊會加油的！"],100:["閃耀吧！我的真心！<br>終極～Shine～Up★"]};
-const FD={100:0,99:1,80:1,60:1,40:1,20:1,0:1},FS={0:0,20:2,40:0,60:2,80:0,100:3};
-const mk=(z,f,desc)=>Object.keys(z).map(Number).sort((a,b)=>desc?b-a:a-b).map(v=>({v,f:f[v],m:z[v]}));
-const M={dur:mk(ZD,FD,1),suc:mk(ZS,FS,0)};   // 讀取資料檔失敗時的備用
-async function loadMent(){try{
-  const t=await (await fetch(DATA)).text(),j=JSON.parse(t.replace(/,(\s*[}\]])/g,'$1')),d=j[j.SelectIndex||1];
-  const cv=(a,z)=>a.map(e=>({v:e.Value,f:+e.Img.slice(-2)-1,m:e.Ment.map((x,i)=>(z[e.Value]||[])[i]||x.msg)}));
-  M.dur=cv(d.DurabilityMent,ZD);M.suc=cv(d.SuccessMent,ZS)}catch(e){}}
+/* ===== 對話（全部取自 nodeconnectsystemdata.data） ===== */
+const M={dur:[],suc:[]};
+async function loadMent(){
+  const r=await fetch(DATA);if(!r.ok)throw new Error(r.status);
+  const j=await r.json(),d=j[j.SelectIndex];
+  const cv=a=>a.map(e=>({v:e.Value,f:+e.Img.slice(-2)-1,m:e.Ment.map(x=>x.msg)}));
+  M.dur=cv(d.DurabilityMent).sort((a,b)=>b.v-a.v);M.suc=cv(d.SuccessMent).sort((a,b)=>a.v-b.v);
+}
 /* ===== 建立畫面 ===== */
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 function sp(el,file,x,y,w,h){el.classList.add('sp');const s=el.style;s.backgroundImage=`url(${G(file)})`;s.backgroundPosition=`${-x}px ${-y}px`;if(w){s.width=w+'px';s.height=h+'px'}return el}
@@ -147,8 +145,8 @@ const over=()=>S.hp<=0||S.lit.every(Boolean);
 const rate=i=>Math.min(100,T[S.col[i]].p+(S.boost?20:0));
 const say=t=>{msgP.textContent=t.replace(/<br>/g,'\n')};
 const pickM=e=>e.m[rnd(e.m.length)];
-function durMent(){const e=M.dur.find(e=>S.hp>=e.v)||M.dur[M.dur.length-1];S.face=e.f;say(pickM(e))}
-function sucMent(){const p=S.lit.filter(Boolean).length/12*100,e=[...M.suc].reverse().find(e=>p>=e.v)||M.suc[0];S.face=e.f;say(pickM(e))}
+function durMent(){const e=M.dur.find(e=>S.hp>=e.v)||M.dur[M.dur.length-1];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
+function sucMent(){const p=S.lit.filter(Boolean).length/12*100,e=[...M.suc].reverse().find(e=>p>=e.v)||M.suc[0];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
 function reset(){N.forEach(n=>n.e.classList.remove('go'));if(document.activeElement)document.activeElement.blur();
   S={hp:100,col:N.map(()=>rnd(5)),lit:N.map(()=>false),sel:null,boost:false,turn:0,face:0,last:''};
   endB.classList.remove('show');durMent();draw()}
@@ -193,5 +191,5 @@ function draw(){
   goB.textContent=over()?'再玩一次':s===null?'請先選擇稜鏡':'點亮稜鏡';goB.disabled=busy||(!over()&&s===null)}
 goB.onclick=()=>over()?reset():light();
 function fit(){const s=Math.min(1.3,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
-addEventListener('resize',fit);fit();reset();post();loadMent();
+addEventListener('resize',fit);fit();post();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
 </script></body></html>
