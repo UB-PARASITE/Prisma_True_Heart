@@ -10,7 +10,7 @@ body{margin:0;background:radial-gradient(circle at 50% 0,#4b2a8a,var(--bg) 60%) 
 #stage{position:absolute;left:0;top:0;width:976px;height:818px;transform-origin:0 0}
 #stage>*{position:absolute}
 .sp{background-repeat:no-repeat}
-#fl{left:0;top:0;width:488px;height:818px}#fr{left:487px;top:0;width:489px;height:818px;transform:scaleX(-1)}
+#fl{left:0;top:0;width:488px;height:818px}#fr{left:486px;top:0;width:489px;height:818px;transform:scaleX(-1)}
 #title{left:217px;top:14px;width:568px;text-align:center;font-weight:900;line-height:1.15;color:#ff5db0;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 3px 0 #b02a82}
 #title b{display:block;font-size:44px;letter-spacing:2px}#title i{display:block;font-style:normal;font-size:22px;color:#a15cff;text-shadow:0 2px 0 #5a2aa0}
 #dlg{left:16px;top:111px;width:944px;height:664px;overflow:hidden}
@@ -190,6 +190,6 @@ function draw(){
   $('info').textContent=s===null?(S.last+(S.boost?' 綠色加成中：下一次成功率 +20%。':'')):`${T[S.col[s]].n}稜鏡：成功率 ${rate(s)}%，失敗扣 ${T[S.col[s]].d.join('～')}。${T[S.col[s]].a}。`;
   goB.textContent=over()?'再玩一次':s===null?'請先選擇稜鏡':'點亮稜鏡';goB.disabled=busy||(!over()&&s===null)}
 goB.onclick=()=>over()?reset():light();
-function fit(){const s=Math.min(0.8,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
+function fit(){const s=Math.min(1.0,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
 addEventListener('resize',fit);fit();post();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
 </script></body></html>
