@@ -190,6 +190,6 @@ function draw(){
   $('info').textContent=s===null?(S.last+(S.boost?' 綠色加成中：下一次成功率 +20%。':'')):`${T[S.col[s]].n}稜鏡：成功率 ${rate(s)}%，失敗扣 ${T[S.col[s]].d.join('～')}。${T[S.col[s]].a}。`;
   goB.textContent=over()?'再玩一次':s===null?'請先選擇稜鏡':'點亮稜鏡';goB.disabled=busy||(!over()&&s===null)}
 goB.onclick=()=>over()?reset():light();
-function fit(){const s=Math.min(1.3,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
+function fit(){const s=Math.min(0.8,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
 addEventListener('resize',fit);fit();post();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
 </script></body></html>
