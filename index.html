@@ -5,7 +5,7 @@
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#2a1456;--ink:#fff4fc;--gold:#ffd36b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#4b2a8a,var(--bg) 60%) fixed;color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+body{margin:0;background:#2a1456 url("bg_2026_magicacademy.png") center center / cover fixed no-repeat;color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
 #wrap{margin:6px auto 0;position:relative}
 #stage{position:absolute;left:0;top:0;width:976px;height:818px;transform-origin:0 0}
 #stage>*{position:absolute}
@@ -47,6 +47,10 @@ button:disabled{opacity:.4;cursor:default}
 #mute{left:922px;top:30px;width:36px;height:36px;padding:0;font-size:18px;line-height:36px;background:#fff9;z-index:20}
 #ui{max-width:600px;margin:0 auto;padding:10px 12px 24px}
 #info{min-height:50px;text-align:center}
+#bgmControl{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 14px;color:var(--ink);font-size:13px}
+#bgmControl label{white-space:nowrap;font-weight:700}
+#bgmVolume{width:min(320px,58vw);margin:0;accent-color:#ff8ad4;cursor:pointer}
+#bgmVolumeValue{width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
 td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 </style></head><body>
@@ -56,6 +60,7 @@ td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 <button id="mute" aria-label="音效開關">🔊</button>
 <div id="dlg" class="sp"></div></div></div>
 <div id="ui"><div id="info"></div>
+<div id="bgmControl"><label for="bgmVolume">BGM 音量</label><input id="bgmVolume" type="range" min="0" max="100" step="1" value="30" aria-label="BGM 音量"><output id="bgmVolumeValue" for="bgmVolume">30%</output></div>
 <table><tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th></tr>
 <tr><td>紅色</td><td>65%</td><td>15～25</td><td>無</td></tr>
 <tr><td>藍色</td><td>55%</td><td>20～35</td><td>更換未點亮稜鏡的顏色</td></tr>
@@ -134,6 +139,8 @@ async function post(){
 /* ===== 音效 ===== */
 const snd={bgm:new Audio(SND+'assault_raid_magic_10.ogg'),shine:new Audio(SND+'2026_prizma_shineup.wav'),ok:new Audio(SND+'success.wav'),ng:new Audio(SND+'fail.wav')};
 snd.bgm.loop=true;snd.bgm.volume=.3;let muted=false,bgmOn=false;
+const bgmVolume=$('bgmVolume'),bgmVolumeValue=$('bgmVolumeValue');
+bgmVolume.addEventListener('input',()=>{const v=Number(bgmVolume.value)/100;snd.bgm.volume=v;bgmVolumeValue.textContent=Math.round(v*100)+'%'});
 function startBgm(){if(!muted&&!bgmOn){bgmOn=true;snd.bgm.play().catch(()=>{bgmOn=false})}}
 addEventListener('pointerdown',startBgm);addEventListener('keydown',startBgm);
 function sfx(a){if(muted)return;a.pause();a.currentTime=0;a.volume=1;a.play().catch(()=>{})}
