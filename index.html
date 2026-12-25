@@ -130,7 +130,7 @@ function draw(){
   $('pt').textContent=`點亮進度 ${n} / 12（${pct}%）`;
   document.querySelector('#hp div').style.width=S.hp+'%';
   document.querySelector('#hp span').textContent=`愛與正義的力量 ${S.hp}`;
-  $('npc').src=A.npc0;
+  const npcKey=({'NpcImg01':'npc0','NpcImg02':'npc1','NpcImg03':'npc2','NpcImg04':'npc3'})[S.face]||'npc0';$('npc').src=A[npcKey];
   A.lines.forEach(l=>l.el.classList.toggle('on',S.lit[l[0]]&&S.lit[l[1]]));
   N.forEach((n,i)=>{const k=S.col[i];n.classList.toggle('lit',S.lit[i]);n.classList.toggle('sel',S.sel===i);
     n.children[0].src=A.unlit[k];n.children[1].src=A.hover[k];n.children[2].src=A.lit[k];
