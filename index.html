@@ -145,6 +145,8 @@ let bgmEnabled=true,bgmOn=false,bgmPending=false,bgmRequest=0;
 const bgmVolume=$('bgmVolume'),bgmVolumeValue=$('bgmVolumeValue'),bgmPanel=$('bgmControl'),bgmButton=$('mute');
 function syncBgmControl(){
   bgmPanel.classList.toggle('open',bgmEnabled);
+  bgmPanel.setAttribute('aria-hidden',String(!bgmEnabled));
+  bgmVolume.disabled=!bgmEnabled;
   bgmButton.textContent=bgmEnabled?'🔊':'🔇';
   bgmButton.setAttribute('aria-pressed',String(bgmEnabled));
   bgmButton.setAttribute('aria-expanded',String(bgmEnabled));
