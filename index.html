@@ -46,7 +46,7 @@ button{font:700 1.05rem system-ui,sans-serif;border:0;border-radius:99px;backgro
 button:disabled{opacity:.4;cursor:default}
 #go{left:91px;top:604px;width:200px;padding:8px 0;font-size:17px;z-index:10;box-shadow:0 3px 0 #b8892a,0 0 12px #fff8}
 #mute{left:922px;top:30px;width:36px;height:36px;padding:0;font-size:18px;line-height:36px;background:#fff9;z-index:20}
-#ui{max-width:600px;margin:0 auto;padding:10px 12px 24px}
+#ui{max-width:780px;margin:0 auto;padding:10px 12px 24px}
 #info{min-height:50px;text-align:center}
 #bgmControl{left:770px;top:30px;width:0;height:36px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;overflow:hidden;opacity:0;white-space:nowrap;background:#fff9;border-radius:18px;z-index:20;transition:width .22s ease,opacity .18s ease}
 #bgmControl.open{width:145px;opacity:1}
@@ -56,7 +56,22 @@ button:disabled{opacity:.4;cursor:default}
 #mute[aria-pressed="false"]{filter:grayscale(.35);opacity:.85}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
 td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
+#modes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:780px;margin:8px auto 0;padding:0 8px}
+#modes button{padding:6px 16px;font-size:.95rem;background:#fff3;color:#fff;border:2px solid #fff6}
+#modes button[aria-pressed="true"]{background:var(--gold);color:#331255;border-color:#fff}
+#modeDesc{max-width:780px;margin:6px auto 0;padding:0 12px;text-align:center;font-size:13px;color:#ffe9fb;text-shadow:0 1px 3px #3a145f}
+.n .z{left:-3px;top:-5px;width:48px;height:48px;background:url("gui/zizimon.png") no-repeat;background-size:100% 100%;image-rendering:pixelated;display:none;pointer-events:none}
+.n.ero .z{display:block;animation:zz 1.2s ease-in-out infinite alternate}
+@keyframes zz{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+#boss{width:168px;height:168px;background:url("gui/zizimon.png") no-repeat;background-size:100% 100%;image-rendering:pixelated;opacity:.85;pointer-events:none;display:none;transition:opacity .8s,filter .8s}
+#boss.idle{animation:zz 1.4s ease-in-out infinite alternate}
+#boss.hit{animation:bhit .4s linear;filter:brightness(2.2) saturate(2)}
+#boss.heal{filter:drop-shadow(0 0 14px #b45cff) brightness(1.4)}
+#boss.dead{opacity:0;filter:grayscale(1) brightness(3)}
+@keyframes bhit{0%,100%{translate:0 0}20%{translate:-10px 0}40%{translate:10px 0}60%{translate:-6px 0}80%{translate:6px 0}}
+#tbl td:nth-child(-n+3),#tbl th:nth-child(-n+3){white-space:nowrap}
 </style></head><body>
+<div id="modes" role="group" aria-label="遊戲模式"></div><div id="modeDesc"></div>
 <div id="wrap"><div id="stage">
 <div id="fl" class="sp"></div><div id="fr" class="sp"></div>
 <div id="title"><b>終極 Shine On!</b><i>稜鏡True Heart 1000%</i></div>
@@ -64,20 +79,17 @@ td,th{border-bottom:1px solid #6a48a0;padding:4px;text-align:left}
 <button id="mute" aria-label="BGM 開關" aria-expanded="true" aria-pressed="true">🔊</button>
 <div id="dlg" class="sp"></div></div></div>
 <div id="ui"><div id="info"></div>
-<table><tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th></tr>
-<tr><td>紅色</td><td>65%</td><td>15～25</td><td>無</td></tr>
-<tr><td>藍色</td><td>55%</td><td>20～35</td><td>更換未點亮稜鏡的顏色</td></tr>
-<tr><td>黃色</td><td>55%</td><td>20～35</td><td>恢復 15 點力量</td></tr>
-<tr><td>綠色</td><td>50%</td><td>25～35</td><td>下一次成功率 +20%</td></tr>
-<tr><td>彩色</td><td>35%</td><td>35～50</td><td>一併點亮相鄰稜鏡（不發動其能力）</td></tr></table></div>
+<table id="tbl"></table></div>
 <script>
 /* ===== 資源路徑（皆為儲存庫內的相對路徑） ===== */
 const GUI='gui/2026_magicacademy_ultimateshineup_',SND='sound/',DATA='nodeconnectsystemdata.data';
 const G=f=>`${GUI}${f}.png`;
 /* ===== 遊戲資料 ===== */
-const T=[{n:'紅色',p:65,d:[15,25],a:'無特殊能力'},{n:'藍色',p:55,d:[20,35],a:'更換未點亮稜鏡的顏色'},{n:'黃色',p:55,d:[20,35],a:'恢復 15 點力量'},{n:'綠色',p:50,d:[25,35],a:'下一次成功率 +20%'},{n:'彩色',p:35,d:[35,50],a:'一併點亮相鄰稜鏡'}];
+const T=[{n:'紅色',p:65,d:[15,25],a:'無特殊能力'},{n:'藍色',p:55,d:[20,35],a:'更換未點亮稜鏡的顏色'},{n:'黃色',p:55,d:[20,35],a:'恢復 15 點力量'},{n:'綠色',p:50,d:[25,35],a:'下一次成功率 +20%'},{n:'彩色',p:35,d:[35,50],a:'一併點亮相鄰稜鏡（不發動其能力）'},
+{n:'紫色',p:40,d:[10,20],a:'下一次點亮成功時額外恢復 10 點力量（失敗時不延續）'},{n:'黑色',p:90,d:[1,5],a:'75% 熄滅一顆已點亮的稜鏡，否則使一顆未點亮的稜鏡受到侵蝕'}];
+const EXTRA='gui/extra/',EXATLAS=EXTRA+'2026_magicacademy_ultimateshineup_base05.png';
 // 圖集切片座標（來自 gui 檔）：未點亮/懸停列、點亮列、特效列[圖集,成功列,失敗列]
-const UN=[32,152,72,112,192],LT=[32,272,112,192,352],EF=[[3,803,914],[4,444,555],[4,0,111],[4,222,333],[4,666,777]];
+const UN=[32,152,72,112,192],LT=[32,272,112,192,352],EF=[[3,803,914],[4,444,555],[4,0,111],[4,222,333],[4,666,777],[5,0,111],[5,222,333]];
 const NODES=[[612,181],[612,311],[684,394],[822,445],[695,525],[530,525],[404,445],[376,326],[456,223],[769,223],[849,326],[540,394]];
 // 連線 [起點,終點,x,y,w,h,圖集x,圖集y]
 const LINES=[[0,1,622,191,23,153,674,602],[2,3,693,403,159,75,488,435],[1,9,624,231,177,112,489,753],[1,2,623,322,92,102,489,232],[3,10,830,337,51,140,822,385],[9,10,777,231,104,127,674,333],[0,8,468,189,175,65,488,689],[7,8,386,231,104,127,822,526],[6,7,386,337,51,140,675,462],[5,11,540,403,32,152,823,232],[5,6,415,456,147,100,488,335],[7,11,386,336,185,90,488,511],[4,5,541,533,185,23,488,666],[3,4,705,456,147,100,675,232],[0,9,623,189,175,65,488,602]];
@@ -107,10 +119,11 @@ const gf=mkd('','');gf.id='gf';const gfi=mkd('','',gf);sp(gfi,'base01',524,19);
 sp(mkd('','left:382px;top:107px;width:502px;height:16px'),'base01',522,0);
 const pt=mkd('','');pt.id='pt';
 const LN=LINES.map(l=>{const d=mkd('ln',`left:${l[2]}px;top:${l[3]}px`);return sp(d,'base01',l[6],l[7],l[4],l[5])});
+const boss=mkd('','left:549px;top:290px');boss.id='boss';
 const hp=mkd('','');hp.id='hp';const hpf=mkd('','',hp),hpt=document.createElement('span');hp.appendChild(hpf);hp.appendChild(hpt);
 const N=NODES.map(([x,y],i)=>{
   const n=mkd('n',`left:${x}px;top:${y}px`);n.tabIndex=0;n.setAttribute('role','button');
-  n.u=sp(mkd('u','',n),'base01',490,0);n.h=sp(mkd('h','',n),'base01',533,0);n.l=sp(mkd('l','',n),'base01',942,0);n.e=mkd('ef','',n);
+  n.z=mkd('z','',n);n.u=sp(mkd('u','',n),'base01',490,0);n.h=sp(mkd('h','',n),'base01',533,0);n.l=sp(mkd('l','',n),'base01',942,0);n.e=mkd('ef','',n);
   n.onclick=()=>pick(i);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}};
   n.onpointerenter=e=>{if(S&&e.pointerType!=='touch'&&!busy&&!over()&&!S.lit[i]){hover=i;draw()}};
   n.onpointerleave=()=>{if(hover===i){hover=null;if(!busy)draw()}};
@@ -201,58 +214,116 @@ bgmButton.onclick=()=>{
 syncBgmControl();
 function sfx(a){a.pause();a.currentTime=0;a.volume=1;a.play().catch(()=>{})}
 function fadeStop(a){let v=1;const iv=setInterval(()=>{v-=.25;if(v<=0){clearInterval(iv);a.pause();a.volume=1}else a.volume=v},40)}
+/* ===== 遊戲模式 ===== */
+const MODES={
+ practice:{name:'練習模式',max:100,pal:5,desc:'點亮全部 12 顆稜鏡即過關，力量歸零則失敗。'},
+ endless:{name:'無盡模式',max:100,pal:5,loop:true,desc:'點亮全部稜鏡後會刷新版面，保留力量與累計點亮數，直到力量歸零為止。'},
+ colorful:{name:'繽紛模式',max:100,pal:7,desc:'玩法同練習模式，並加入紫色與黑色稜鏡。'},
+ purify:{name:'淨化模式',max:200,pal:7,loop:true,boss:1000,desc:'力量 200。點亮稜鏡會對「巨大鋯晶怪」（生命值 1000）造成傷害，打倒牠即獲勝；點亮全部稜鏡後刷新版面（同無盡模式）。'}};
+let mode='practice';
+const DMG=[5,10,15,10,20,5,0];
+const DMGT=['造成 5 點傷害','造成 10 點傷害','造成 15 點傷害','造成 10 點傷害','造成 20 點傷害，每一顆一併點亮的相鄰稜鏡額外 +5','造成 5 點傷害','不造成傷害，反而恢復巨大鋯晶怪 10 點生命值'];
+const abil=k=>mode==='purify'&&k===5?'下一次點亮成功時額外造成 15 點傷害（失敗時不延續）':mode==='purify'&&k===6?'無（不會熄滅或侵蝕稜鏡）':T[k].a;
+const modesEl=$('modes');
+Object.entries(MODES).forEach(([id,c])=>{const b=document.createElement('button');b.textContent=c.name;b.dataset.mode=id;b.onclick=()=>setMode(id);modesEl.appendChild(b)});
+function renderTable(){
+  const C=MODES[mode],P=mode==='purify';
+  $('tbl').innerHTML='<tr><th>稜鏡</th><th>成功率</th><th>失敗扣除</th><th>特殊能力</th>'+(P?'<th>淨化效果</th>':'')+'</tr>'+
+    T.slice(0,C.pal).map((t,k)=>`<tr><td>${t.n}</td><td>${t.p}%</td><td>${t.d[0]}～${t.d[1]}</td><td>${abil(k)}</td>${P?`<td>${DMGT[k]}</td>`:''}</tr>`).join('');
+  [...modesEl.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  $('modeDesc').textContent=C.desc;
+}
+function setMode(m){if(busy||m===mode)return;mode=m;renderTable();reset()}
 /* ===== 遊戲邏輯 ===== */
 let S,busy=false,hover=null;
-const over=()=>S.hp<=0||S.lit.every(Boolean);
+const over=()=>S.done;
 const rate=i=>Math.min(100,T[S.col[i]].p+(S.boost?20:0));
 const say=t=>{msgP.textContent=t.replace(/<br>/g,'\n')};
 const pickM=e=>e.m[rnd(e.m.length)];
-function durMent(){const e=M.dur.find(e=>S.hp>=e.v)||M.dur[M.dur.length-1];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
-function sucMent(){const p=S.lit.filter(Boolean).length/12*100,e=[...M.suc].reverse().find(e=>p>=e.v)||M.suc[0];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
+const nLit=()=>S.lit.filter(Boolean).length;
+function durMent(){const p=S.hp/S.max*100,e=M.dur.find(e=>p>=e.v)||M.dur[M.dur.length-1];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
+function sucMent(){const p=mode==='purify'?(1-S.boss/S.bossMax)*100:nLit()/12*100,e=[...M.suc].reverse().find(e=>p>=e.v)||M.suc[0];if(!e)return say('無法讀取 '+DATA);S.face=e.f;say(pickM(e))}
+function newBoard(){const C=MODES[mode];S.col=N.map(()=>rnd(C.pal));S.lit=N.map(()=>false);S.ero=N.map(()=>false);S.sel=null;S.boost=false;S.pend=false}
 function reset(){N.forEach(n=>n.e.classList.remove('go'));if(document.activeElement)document.activeElement.blur();
-  hover=null;S={hp:100,col:N.map(()=>rnd(5)),lit:N.map(()=>false),sel:null,boost:false,turn:0,face:0,last:''};
+  const C=MODES[mode];hover=null;S={hp:C.max,max:C.max,turn:0,face:0,last:'',round:1,total:0,boss:C.boss||0,bossMax:C.boss||0,done:false};newBoard();
+  boss.style.display=C.boss?'block':'none';boss.className=C.boss?'idle':'';
   endB.classList.remove('show');durMent();draw()}
 function pick(i){if(busy||over()||S.lit[i])return;S.sel=i;light()}
+const efFile=n=>n===5?EXATLAS:G('base0'+n);
 function play(i,ok){const e=N[i].e,r=EF[S.col[i]];
-  e.style.backgroundImage=`url(${G('base0'+r[0])})`;e.style.backgroundPositionY=-(ok?r[1]:r[2])+'px';
+  e.style.backgroundImage=`url(${efFile(r[0])})`;e.style.backgroundPositionY=-(ok?r[1]:r[2])+'px';
   e.classList.remove('go');void e.offsetWidth;e.classList.add('go');e.onanimationend=()=>e.classList.remove('go')}
 function light(){
-  const i=S.sel,k=S.col[i],t=T[k];busy=true;hover=null;draw();sfx(snd.shine);
-  const ok=Math.random()*100<rate(i),r={ok,lit:[],msg:''};
-  S.boost=false;S.turn++;
-  if(ok){r.lit=[i];r.msg=`${t.n}稜鏡點亮成功！`;
+  const i=S.sel,k=S.col[i],t=T[k],C=MODES[mode],P=mode==='purify',pal=C.pal;
+  busy=true;hover=null;draw();sfx(snd.shine);
+  const ok=Math.random()*100<rate(i),pend=S.pend,eroded=S.ero[i];
+  const r={lit:[],ext:[],ero:[],heal:0,bd:0,bh:0,dmg:0,msg:''};
+  S.boost=false;S.pend=false;S.turn++;
+  if(ok&&eroded){r.cure=i;r.msg=`${t.n}稜鏡成功驅散了侵蝕！`}
+  else if(ok){
+    r.lit=[i];r.msg=`${t.n}稜鏡點亮成功！`;
     if(k===1){r.recolor=true;r.msg+='未點亮的稜鏡換色了。'}
-    if(k===2){r.heal=Math.min(100-S.hp,15);r.msg+=`恢復了 ${r.heal} 點力量。`}
+    if(k===2)r.heal+=15;
     if(k===3){r.boost=true;r.msg+='下一次成功率 +20%！'}
-    if(k===4){E.forEach(([a,b])=>{const j=a===i?b:b===i?a:-1;if(j>=0&&!S.lit[j])r.lit.push(j)});r.msg+=`相鄰的 ${r.lit.length-1} 顆也一起亮了！`}
+    if(k===4){E.forEach(([a,b])=>{const j=a===i?b:b===i?a:-1;if(j>=0&&!S.lit[j]&&!S.ero[j])r.lit.push(j)});r.msg+=`相鄰的 ${r.lit.length-1} 顆也一起亮了！`}
+    if(k===5){r.pend=true;r.msg+=P?'下一次點亮成功時額外造成 15 點傷害。':'下一次點亮成功時額外恢復 10 點力量。'}
+    if(k===6&&!P){
+      const ex=[],er=[];S.lit.forEach((v,j)=>{if(S.col[j]===6||j===i)return;(v?ex:er).push(j)});
+      let a=Math.random()<.75?'x':'e';if(a==='x'&&!ex.length)a='e';if(a==='e'&&!er.length)a=ex.length?'x':'';
+      if(a==='x'){const j=ex[rnd(ex.length)];r.ext=[j];r.msg+='一顆已點亮的稜鏡熄滅了……'}
+      else if(a==='e'){const j=er[rnd(er.length)];r.ero=[j];r.msg+=S.ero[j]?'一顆被侵蝕的稜鏡變成了黑色稜鏡……':'一顆稜鏡被侵蝕了……'}
+    }
+    if(pend){if(P)r.bd+=15;else r.heal+=10}
+    if(P){r.bd+=DMG[k]+(k===4?5*(r.lit.length-1):0);if(k===6)r.bh=10}
+    if(r.heal){const h=Math.min(S.max-S.hp,r.heal);r.heal=h;r.msg+=`恢復了 ${h} 點力量。`}
+    if(r.bd)r.msg+=`對巨大鋯晶怪造成 ${r.bd} 點傷害！`;
+    if(r.bh){r.bh=Math.min(S.bossMax-S.boss,r.bh);r.msg+=`巨大鋯晶怪恢復了 ${r.bh} 點生命值……`}
   }else{r.dmg=t.d[0]+rnd(t.d[1]-t.d[0]+1);r.msg=`${t.n}稜鏡點亮失敗……力量減少 ${r.dmg}。`}
-  r.lit.forEach(j=>play(j,true));if(!ok)play(i,false);
+  r.lit.forEach(j=>play(j,true));if(r.cure!=null)play(i,true);if(!ok)play(i,false);
   setTimeout(()=>{
-    r.lit.forEach(j=>S.lit[j]=true);
-    if(r.recolor)S.col=S.col.map((c,j)=>S.lit[j]?c:(c+1+rnd(4))%5);
-    if(r.heal)S.hp+=r.heal;if(r.boost)S.boost=true;if(r.dmg)S.hp=Math.max(0,S.hp-r.dmg);
+    r.lit.forEach(j=>{S.lit[j]=true;S.ero[j]=false});S.total+=r.lit.length;
+    if(r.cure!=null)S.ero[r.cure]=false;
+    r.ext.forEach(j=>{S.lit[j]=false});
+    r.ero.forEach(j=>{if(S.ero[j]){S.ero[j]=false;S.col[j]=6}else S.ero[j]=true});
+    if(r.recolor)S.col=S.col.map((c,j)=>S.lit[j]?c:(c+1+rnd(pal-1))%pal);
+    S.hp=Math.max(0,Math.min(S.max,S.hp+r.heal-r.dmg));
+    if(r.boost)S.boost=true;if(r.pend)S.pend=true;
+    if(P){S.boss=Math.max(0,Math.min(S.bossMax,S.boss-r.bd+r.bh));
+      const c=r.bd?'hit':r.bh?'heal':'';if(c){boss.classList.remove('hit','heal');void boss.offsetWidth;boss.classList.add(c);setTimeout(()=>boss.classList.remove(c),420)}}
     S.sel=null;S.last=r.msg;fadeStop(snd.shine);sfx(ok?snd.ok:snd.ng);
     if(ok)sucMent();else{durMent();const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');setTimeout(()=>st.classList.remove('shake'),520)}
-    if(S.lit.every(Boolean))fin(`🎉 成功！<small>共嘗試 ${S.turn} 次，剩餘力量 ${S.hp}</small>`);
-    else if(S.hp<=0)fin(`遊戲結束<small>共點亮 ${S.lit.filter(Boolean).length} 顆稜鏡</small>`);
+    let refresh=false;
+    if(S.hp<=0){S.done=true;fin(P?`淨化失敗<small>巨大鋯晶怪剩餘生命值 ${S.boss}，共嘗試 ${S.turn} 次</small>`:mode==='endless'?`遊戲結束<small>完成 ${S.round-1} 輪，累計點亮 ${S.total} 顆稜鏡</small>`:`遊戲結束<small>共點亮 ${nLit()} 顆稜鏡</small>`)}
+    else if(P&&S.boss<=0){S.done=true;boss.classList.add('dead');fin(`✨ 淨化成功！<small>巨大鋯晶怪被淨化了。共嘗試 ${S.turn} 次，剩餘力量 ${S.hp}</small>`)}
+    else if(S.lit.every(Boolean)){if(C.loop)refresh=true;else{S.done=true;fin(`🎉 成功！<small>共嘗試 ${S.turn} 次，剩餘力量 ${S.hp}</small>`)}}
+    if(refresh){setTimeout(()=>{S.round++;newBoard();S.last='版面刷新了！力量與累計點亮數保留。';durMent();busy=false;draw()},900);draw();return}
     busy=false;draw()},640);
 }
 function fin(h){endB.innerHTML=h;endB.classList.add('show')}
 function draw(){
-  const n=S.lit.filter(Boolean).length,pct=Math.round(n/12*100);
-  gfi.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
-  pt.textContent=`點亮進度 ${n} / 12（${pct}%）`;
-  hpf.style.width=S.hp+'%';hpt.textContent=`愛與正義的力量 ${S.hp}`;
+  const P=mode==='purify',n=nLit();
+  let pct,txt;
+  if(P){pct=S.boss/S.bossMax*100;txt=`巨大鋯晶怪　生命值 ${S.boss} / ${S.bossMax}`}
+  else if(mode==='endless'){pct=n/12*100;txt=`第 ${S.round} 輪｜本輪 ${n} / 12｜累計點亮 ${S.total} 顆`}
+  else{pct=n/12*100;txt=`點亮進度 ${n} / 12（${Math.round(pct)}%）`}
+  gfi.style.clipPath=`inset(0 ${100-pct}% 0 0)`;gfi.style.filter=P?'hue-rotate(150deg) saturate(1.5)':'';
+  pt.textContent=txt;
+  hpf.style.width=S.hp/S.max*100+'%';hpt.textContent=`愛與正義的力量 ${S.hp}`;
   npc.style.backgroundPosition=`${-FACE[S.face][0]}px ${-FACE[S.face][1]}px`;
   LN.forEach((d,j)=>d.classList.toggle('on',S.lit[LINES[j][0]]&&S.lit[LINES[j][1]]));
-  N.forEach((nd,i)=>{const k=S.col[i];nd.classList.toggle('lit',S.lit[i]);nd.classList.toggle('sel',S.sel===i);
-    nd.u.style.backgroundPosition=`-490px ${-UN[k]}px`;nd.h.style.backgroundPosition=`-533px ${-UN[k]}px`;nd.l.style.backgroundPosition=`-942px ${-LT[k]}px`;
-    nd.setAttribute('aria-label',`${T[k].n}稜鏡${S.lit[i]?'，已點亮':''}`)});
+  N.forEach((nd,i)=>{const k=S.col[i];nd.classList.toggle('lit',S.lit[i]);nd.classList.toggle('sel',S.sel===i);nd.classList.toggle('ero',!!S.ero[i]);
+    if(k<5){const f=`url(${G('base01')})`;nd.u.style.backgroundImage=nd.h.style.backgroundImage=nd.l.style.backgroundImage=f;
+      nd.u.style.backgroundPosition=`-490px ${-UN[k]}px`;nd.h.style.backgroundPosition=`-533px ${-UN[k]}px`;nd.l.style.backgroundPosition=`-942px ${-LT[k]}px`}
+    else{const c=k===5?'purple':'black';nd.u.style.backgroundImage=`url(${EXTRA}1_${c}.png)`;nd.h.style.backgroundImage=`url(${EXTRA}2_${c}.png)`;nd.l.style.backgroundImage=`url(${EXTRA}4_${c}.png)`;
+      nd.u.style.backgroundPosition='4px 4px';nd.h.style.backgroundPosition='0 0';nd.l.style.backgroundPosition='5px 5px'}
+    nd.setAttribute('aria-label',`${T[k].n}稜鏡${S.lit[i]?'，已點亮':''}${S.ero[i]?'，被侵蝕':''}`)});
   const s=S.sel!==null?S.sel:(!busy&&!over()&&hover!==null&&!S.lit[hover]?hover:null);
-  $('info').textContent=s===null?(S.last+(S.boost?' 綠色加成中：下一次成功率 +20%。':'')):`${T[S.col[s]].n}稜鏡：成功率 ${rate(s)}%，失敗扣 ${T[S.col[s]].d.join('～')}。${T[S.col[s]].a}。`;
+  if(s===null){$('info').textContent=S.last+(S.boost?' 綠色加成中：下一次成功率 +20%。':'')+(S.pend?(P?' 紫色加成中：下一次點亮成功時額外造成 15 點傷害。':' 紫色加成中：下一次點亮成功時額外恢復 10 點力量。'):'')}
+  else{const k=S.col[s],t=T[k];
+    $('info').textContent=`${t.n}稜鏡：成功率 ${rate(s)}%，失敗扣 ${t.d[0]}～${t.d[1]} 點力量。${abil(k)}。`+(P?`淨化效果：${DMGT[k]}。`:'')+(S.ero[s]?'【被侵蝕】需成功點亮才能解除侵蝕。':'')}
   goB.hidden=!over();goB.textContent='再玩一次';goB.disabled=busy||!over()}
 goB.onclick=()=>{if(over())reset()};
 function fit(){const s=Math.min(1.0,(innerWidth-12)/976),w=$('wrap'),st=$('stage');w.style.width=976*s+'px';w.style.height=818*s+'px';st.style.transform=`scale(${s})`}
-addEventListener('resize',fit);fit();post();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
+addEventListener('resize',fit);fit();post();renderTable();loadMent().catch(e=>console.error(DATA,e)).finally(reset);
 startBgm();
 </script></body></html>
