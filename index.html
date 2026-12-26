@@ -259,7 +259,7 @@ function light(){
   const ok=Math.random()*100<rate(i),pend=S.pend,eroded=S.ero[i];
   const r={lit:[],ext:[],ero:[],heal:0,bd:0,bh:0,dmg:0,msg:''};
   S.boost=false;S.pend=false;S.turn++;
-  if(ok&&eroded){r.cure=i;r.msg=`${t.n}稜鏡成功驅散了侵蝕！`}
+  if(ok&&eroded){r.cure=i;r.msg=`成功淨化${t.n}稜鏡的侵蝕！`}
   else if(ok){
     r.lit=[i];r.msg=`${t.n}稜鏡點亮成功！`;
     if(k===1){r.recolor=true;r.msg+='未點亮的稜鏡換色了。'}
