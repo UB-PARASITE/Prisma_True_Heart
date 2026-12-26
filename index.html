@@ -219,7 +219,7 @@ const MODES={
  practice:{name:'練習模式',max:100,pal:5,desc:'點亮全部 12 顆稜鏡即過關，力量歸零則失敗。'},
  endless:{name:'無盡模式',max:100,pal:5,loop:true,desc:'點亮全部稜鏡後會刷新版面，保留力量與累計點亮數，直到力量歸零為止。'},
  colorful:{name:'繽紛模式',max:100,pal:7,desc:'玩法同練習模式，並加入紫色與黑色稜鏡。'},
- purify:{name:'淨化模式',max:200,pal:7,loop:true,boss:500,desc:'力量 200。點亮稜鏡會對「巨大鋯晶怪」（生命值 500）造成傷害，打倒牠即獲勝；點亮全部稜鏡後刷新版面（同無盡模式）。護盾可抵擋 1 次點亮失敗時的力量扣減（最多 10 個）。'}};
+ purify:{name:'淨化模式',max:200,pal:7,loop:true,boss:500,desc:'力量 200。點亮稜鏡會對「巨大鋯晶怪」（生命值 500）造成傷害，打倒牠即獲勝；點亮全部稜鏡後刷新版面（同無盡模式）。護盾可抵擋 1 次點亮失敗時的力量扣減（最多 10 個）。清除面板獎勵：點亮面板上所有稜鏡時，額外恢復 50 點力量，並對巨大鋯晶怪造成 10 點傷害。'}};
 let mode='practice';
 const DMG=[5,10,15,10,20,5,0];
 const DMGT=['造成 5 點傷害','造成 10 點傷害','造成 15 點傷害','造成 10 點傷害','造成 20 點傷害，每一顆一併點亮的相鄰稜鏡額外 +5','造成 5 點傷害','不造成傷害，反而恢復巨大鋯晶怪 10 點生命值'];
@@ -294,6 +294,9 @@ function light(){
     if(r.boost)S.boost=true;if(r.pend)S.pend=true;
     if(P){S.boss=Math.max(0,Math.min(S.bossMax,S.boss-r.bd+r.bh));
       const c=r.bd?'hit':r.bh?'heal':'';if(c){boss.classList.remove('hit','heal');void boss.offsetWidth;boss.classList.add(c);setTimeout(()=>boss.classList.remove(c),420)}}
+    if(P&&S.lit.every(Boolean)){const h=Math.min(S.max-S.hp,50);S.hp+=h;S.boss=Math.max(0,S.boss-10);
+      r.msg+=` 清除面板獎勵：${h?`恢復 ${h} 點力量，`:''}對巨大鋯晶怪造成 10 點傷害！`;
+      boss.classList.remove('hit','heal');void boss.offsetWidth;boss.classList.add('hit');setTimeout(()=>boss.classList.remove('hit'),420)}
     S.shield+=(r.sh||0)-(r.block?1:0);
     if(r.refresh)newBoard();
     S.sel=null;S.last=r.msg;fadeStop(snd.shine);sfx(ok?snd.ok:snd.ng);
