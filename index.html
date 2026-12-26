@@ -219,11 +219,11 @@ const MODES={
  practice:{name:'練習模式',max:100,pal:5,desc:'點亮全部 12 顆稜鏡即過關，力量歸零則失敗。'},
  endless:{name:'無盡模式',max:100,pal:5,loop:true,desc:'點亮全部稜鏡後會刷新版面，保留力量與累計點亮數，直到力量歸零為止。'},
  colorful:{name:'繽紛模式',max:100,pal:7,desc:'玩法同練習模式，並加入紫色與黑色稜鏡。'},
- purify:{name:'淨化模式',max:200,pal:7,loop:true,boss:1000,desc:'力量 200。點亮稜鏡會對「巨大鋯晶怪」（生命值 1000）造成傷害，打倒牠即獲勝；點亮全部稜鏡後刷新版面（同無盡模式）。'}};
+ purify:{name:'淨化模式',max:200,pal:7,loop:true,boss:500,desc:'力量 200。點亮稜鏡會對「巨大鋯晶怪」（生命值 500）造成傷害，打倒牠即獲勝；點亮全部稜鏡後刷新版面（同無盡模式）。'}};
 let mode='practice';
 const DMG=[5,10,15,10,20,5,0];
 const DMGT=['造成 5 點傷害','造成 10 點傷害','造成 15 點傷害','造成 10 點傷害','造成 20 點傷害，每一顆一併點亮的相鄰稜鏡額外 +5','造成 5 點傷害','不造成傷害，反而恢復巨大鋯晶怪 10 點生命值'];
-const abil=k=>mode==='purify'&&k===5?'下一次點亮成功時額外造成 15 點傷害（失敗時不延續）':mode==='purify'&&k===6?'無（不會熄滅或侵蝕稜鏡）':T[k].a;
+const abil=k=>mode==='purify'&&k===5?'下一次點亮成功時額外造成 15 點傷害（失敗時不延續）':mode==='purify'&&k===6?'刷新盤面（所有稜鏡重新隨機配色並全部熄滅，力量與怪物生命保留）':T[k].a;
 const modesEl=$('modes');
 Object.entries(MODES).forEach(([id,c])=>{const b=document.createElement('button');b.textContent=c.name;b.dataset.mode=id;b.onclick=()=>setMode(id);modesEl.appendChild(b)});
 function renderTable(){
@@ -267,6 +267,7 @@ function light(){
     if(k===3){r.boost=true;r.msg+='下一次成功率 +20%！'}
     if(k===4){E.forEach(([a,b])=>{const j=a===i?b:b===i?a:-1;if(j>=0&&!S.lit[j]&&!S.ero[j])r.lit.push(j)});r.msg+=`相鄰的 ${r.lit.length-1} 顆也一起亮了！`}
     if(k===5){r.pend=true;r.msg+=P?'下一次點亮成功時額外造成 15 點傷害。':'下一次點亮成功時額外恢復 10 點力量。'}
+    if(k===6&&P){r.refresh=true;r.msg+='盤面刷新了！'}
     if(k===6&&!P){
       const ex=[],er=[];S.lit.forEach((v,j)=>{if(S.col[j]===6||j===i)return;(v?ex:er).push(j)});
       let a=Math.random()<.75?'x':'e';if(a==='x'&&!ex.length)a='e';if(a==='e'&&!er.length)a=ex.length?'x':'';
@@ -290,6 +291,7 @@ function light(){
     if(r.boost)S.boost=true;if(r.pend)S.pend=true;
     if(P){S.boss=Math.max(0,Math.min(S.bossMax,S.boss-r.bd+r.bh));
       const c=r.bd?'hit':r.bh?'heal':'';if(c){boss.classList.remove('hit','heal');void boss.offsetWidth;boss.classList.add(c);setTimeout(()=>boss.classList.remove(c),420)}}
+    if(r.refresh)newBoard();
     S.sel=null;S.last=r.msg;fadeStop(snd.shine);sfx(ok?snd.ok:snd.ng);
     if(ok)sucMent();else{durMent();const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');setTimeout(()=>st.classList.remove('shake'),520)}
     let refresh=false;
